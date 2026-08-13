@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>제과·제빵 AI 실습코치 | 범용 실습일지</title>
+<style>
+:root{
+  --bg:#fff8f7; --bg2:#fffdfc; --card:#ffffff; --ink:#2f2726; --muted:#7c6f6c;
+  --accent:#b51f3f; --accent2:#7e1430; --soft:#fde9ee; --line:#ead9dd;
+  --ok:#1f7a53; --warn:#a26a00; --danger:#b42318;
+  --shadow:0 14px 35px rgba(92,44,55,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));font-family:Arial,"Noto Sans KR",sans-serif;color:var(--ink)}
+.wrap{max-width:980px;margin:auto;padding:18px}
+header{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.logo{width:58px;height:58px;border-radius:18px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:30px;box-shadow:var(--shadow)}
+h1{font-size:23px;margin:0 0 4px}.sub{color:var(--muted);font-size:14px}
+.badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.badge{font-size:12px;padding:6px 9px;border-radius:999px;background:var(--soft);color:var(--accent2);border:1px solid color-mix(in srgb, var(--accent) 20%, white)}
+.themeHint{margin-top:10px;font-size:12px;color:var(--accent2);background:var(--soft);border:1px dashed color-mix(in srgb, var(--accent) 28%, white);padding:7px 10px;border-radius:12px;display:inline-block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 14px}.card h3{font-size:14px;margin:16px 0 8px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:700;margin:11px 0 6px}
+input,textarea,select{width:100%;border:1px solid #dccdd1;border-radius:12px;padding:11px 12px;font-size:14px;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:#cc7185;box-shadow:0 0 0 3px rgba(181,31,63,.08)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:11px 14px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.62;cursor:not-allowed}.apiStatus{font-size:12px;margin-top:8px;color:var(--muted)}.apiStatus.error{color:#b42318;font-weight:700}.apiStatus.ok{color:#1f7a53;font-weight:700}
+.primary{background:var(--accent);color:#fff}.secondary{background:#f5ecee;color:var(--accent2)}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.photoBox{border:2px dashed color-mix(in srgb, var(--accent) 26%, white);border-radius:16px;padding:14px;text-align:center;background:color-mix(in srgb, var(--soft) 45%, white)}
+.photoBox input{border:0;padding:5px;background:transparent}
+#preview{display:none;max-width:100%;max-height:330px;margin:12px auto 0;border-radius:14px;border:1px solid var(--line)}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:8px}
+.coach{background:linear-gradient(135deg,color-mix(in srgb, var(--soft) 55%, white),#fff);border:1px solid color-mix(in srgb, var(--accent) 20%, white);border-radius:18px;padding:16px}
+.coachHead{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:21px}
+.chat{padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:14px;margin:8px 0;line-height:1.6;font-size:14px}
+.chat strong{color:var(--accent2)}
+.metric{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:8px;margin:9px 0}
+.bar{height:10px;background:#f2e8ea;border-radius:99px;overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:99px}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.check{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.check input{width:auto}
+.mission{border-left:5px solid var(--accent);background:#fff4f6;padding:13px;border-radius:12px;margin-top:12px}
+.small{font-size:12px;color:var(--muted)}
+.saved{font-size:13px;color:var(--ok);font-weight:700;display:none;margin-top:8px}
+.footer{font-size:12px;color:var(--muted);text-align:center;padding:18px 4px}
+.gradeWrap{margin-top:16px;padding:16px;border:2px solid color-mix(in srgb, var(--accent) 28%, white);border-radius:18px;background:color-mix(in srgb, var(--soft) 35%, white);text-align:center}
+.gradeStamp{width:92px;height:92px;margin:8px auto;border:5px solid #d81e3f;border-radius:50%;display:grid;place-items:center;color:#d81e3f;font-size:52px;font-weight:900;line-height:1;transform:rotate(-7deg);box-shadow:inset 0 0 0 3px rgba(216,30,63,.12)}
+.gradeTitle{font-size:15px;font-weight:900;color:#7e1430}.gradeReason{font-size:13px;line-height:1.6;color:var(--ink);margin-top:8px}.gradeMeta{font-size:12px;color:var(--muted);margin-top:6px}.gradePolicy{font-size:11px;color:var(--muted);line-height:1.55;margin-top:10px;padding-top:9px;border-top:1px dashed #e5c7ce}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(max-width:760px){.grid,.row{grid-template-columns:1fr}.full{grid-column:auto}.metric{grid-template-columns:95px 1fr 38px}.checks{grid-template-columns:1fr}}
+
+
+/* ===== 제출용 A4 1장 보기 ===== */
+#submitView{display:none;position:fixed;inset:0;z-index:9999;background:#eef1f4;overflow:auto;padding:24px 12px}
+.submitToolbar{max-width:210mm;margin:0 auto 12px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.submitToolbar button{box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.a4Page{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:12mm 13mm;box-shadow:0 10px 32px rgba(0,0,0,.14);font-family:Arial,"Noto Sans KR",sans-serif;color:#242020;position:relative}
+.a4Header{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;border-bottom:3px solid var(--accent);padding-bottom:7px;margin-bottom:8px}
+.a4Title{font-size:21px;font-weight:900;margin:0 0 4px;color:var(--accent2)}
+.a4Sub{font-size:11px;color:#686060;line-height:1.4}
+.a4Grade{width:58px;height:58px;border:4px solid #d81e3f;border-radius:50%;display:grid;place-items:center;color:#d81e3f;font-size:30px;font-weight:1000;transform:rotate(-7deg)}
+.a4Meta{display:grid;grid-template-columns:1.3fr .9fr .9fr;gap:6px;margin-bottom:8px}
+.a4MetaItem{border:1px solid #ddd;border-radius:8px;padding:6px 8px;background:#fafafa}
+.a4MetaItem b{display:block;font-size:9px;color:#777;margin-bottom:2px}.a4MetaItem span{font-size:12px;font-weight:800}
+.a4Top{display:grid;grid-template-columns:1.12fr .88fr;gap:8px;margin-bottom:8px}
+.a4Photo{border:1px solid #ddd;border-radius:9px;min-height:118px;background:#fafafa;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.a4Photo img{width:100%;height:150px;object-fit:cover;display:block}
+.a4NoPhoto{font-size:11px;color:#999}
+.a4Box{border:1px solid #ddd;border-radius:9px;padding:7px 8px;margin-bottom:6px;break-inside:avoid}
+.a4Box h3{margin:0 0 4px;font-size:11px;color:var(--accent2)}
+.a4Box p{margin:0;font-size:10.5px;line-height:1.38;white-space:pre-wrap;word-break:break-word}
+.a4CompactGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.a4Reflect{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.a4Reflect .a4Box{margin-bottom:0;min-height:86px}
+.a4Coach{border:1.5px solid color-mix(in srgb,var(--accent) 35%,#ddd);background:color-mix(in srgb,var(--soft) 45%,white);border-radius:10px;padding:8px}
+.a4Coach h3{margin:0 0 5px;color:var(--accent2);font-size:11px}
+.a4Coach p{margin:0;font-size:10px;line-height:1.35}
+.a4Footer{position:absolute;left:13mm;right:13mm;bottom:8mm;border-top:1px solid #ddd;padding-top:4px;display:flex;justify-content:space-between;font-size:8.5px;color:#777}
+.a4Status{color:#d81e3f;font-weight:900}
+@media(max-width:900px){#submitView{padding:8px}.a4Page{width:100%;min-height:auto;padding:14px}.submitToolbar{max-width:none}.a4Footer{position:static;margin-top:10px}.a4Meta{grid-template-columns:1fr 1fr}.a4Top,.a4Reflect{grid-template-columns:1fr}.a4Photo img{height:210px}}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body>*:not(#submitView){display:none!important}
+  #submitView{display:block!important;position:static;background:#fff;padding:0;overflow:visible}
+  .submitToolbar{display:none!important}
+  .a4Page{width:210mm;height:297mm;min-height:297mm;margin:0;box-shadow:none;padding:10mm 12mm;overflow:hidden}
+  .a4Footer{left:12mm;right:12mm;bottom:7mm}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo" id="logo">🥐</div>
+  <div>
+    <h1>제과·제빵 AI 실습코치</h1>
+    <div class="sub">제과·제빵·디저트 등 다양한 실습에 사용할 수 있는 코칭형 AI 실습일지</div>
+    <div class="badges">
+      <span class="badge">범용 실습일지</span><span class="badge">API 미연결</span><span class="badge">로컬 저장</span><span class="badge" id="themeBadge">이번 달 테마</span>
+    </div>
+    <div class="themeHint" id="themeHint">이번 달 디저트 테마를 불러오는 중입니다.</div>
+  </div>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <h2>① 오늘의 실습</h2>
+    <label>실습 분야</label>
+    <select id="category" onchange="updateProducts()">
+      <option value="pastry">제과기능사 20품목</option>
+      <option value="bread">제빵기능사 20품목</option>
+      <option value="custom">기타 실습 · 직접 입력</option>
+    </select>
+
+    <label>실습 품목</label>
+    <select id="product" onchange="toggleCustomProduct()"></select>
+    <input id="customProduct" placeholder="목록에 없는 실습 품목을 직접 입력하세요. 예: 동백 마들렌, 티라미수, 부산 시그니처 디저트" style="display:none;margin-top:8px">
+    <div class="note">제과·제빵기능사 품목은 목록에서 선택하고, 교과서·학교 자체 실습·창작 제품은 직접 입력할 수 있습니다.</div>
+
+    <label>실습일</label>
+    <input id="date" type="date">
+    <div class="note">실습일지가 곧 제출기한입니다. 코칭을 받은 날짜가 실습일과 같으면 당일 제출로 자동 인정됩니다.</div>
+
+    <label>오늘의 목표</label>
+    <input id="goal" value="제품의 표준 공정을 지키고 완제품의 형태·색·굽기 상태를 스스로 평가한다.">
+
+    <label>표준 배합/공정 메모</label>
+    <textarea id="process" placeholder="예: 버터 120g / 달걀 100g / 170℃ 13분 ..."></textarea>
+  </section>
+
+  <section class="card">
+    <h2>② 완제품 사진</h2>
+    <div class="photoBox">
+      <strong>📷 완제품 사진을 올려 주세요</strong>
+      <div class="note">정면 또는 45° 각도에서 제품 전체가 보이도록 촬영하세요.</div>
+      <input id="photo" type="file" accept="image/*" capture="environment">
+      <img id="preview" alt="업로드 미리보기">
+    </div>
+    <div class="note">※ 현재 버전에서는 사진을 <b>미리보기만</b> 합니다. 실제 형태·색상·균열·굽기 상태 분석은 추후 이미지 분석 API를 연결하면 작동하도록 설계되어 있습니다.</div>
+  </section>
+
+  <section class="card">
+    <h2>③ 과정 기록</h2>
+    <div class="row">
+      <div><label>실제 오븐 온도(℃)</label><input id="temp" type="number" placeholder="170"></div>
+      <div><label>실제 굽기 시간(분)</label><input id="time" type="number" placeholder="13"></div>
+    </div>
+    <label>실습 중 달라진 점</label>
+    <textarea id="change" placeholder="예: 반죽 휴지시간이 15분 부족했다. 팬에 반죽을 조금 많이 담았다."></textarea>
+
+    <label>가장 어려웠던 점</label>
+    <textarea id="difficulty" placeholder="예: 반죽 농도를 판단하기 어려웠다."></textarea>
+  </section>
+
+  <section class="card">
+    <h2>④ 학생 자기평가</h2>
+
+    <label>오늘 제품 만족도</label>
+    <input id="score" type="range" min="1" max="5" value="3" oninput="scoreText.textContent=this.value+' / 5'">
+    <div id="scoreText" class="small">3 / 5</div>
+
+    <label>오늘의 잘한 점</label>
+    <textarea id="strength" placeholder="오늘 실습에서 내가 잘했다고 생각하는 점을 구체적으로 적어 보세요. 예: 반죽 온도를 확인하며 작업하여 지난 실습보다 상태가 안정적이었다."></textarea>
+
+    <label>반성할 점</label>
+    <textarea id="reflection" placeholder="실습 과정이나 완제품에서 아쉬웠던 점과 그 이유를 생각하여 적어 보세요."></textarea>
+
+    <label>보완할 점</label>
+    <textarea id="improvement" placeholder="다음 실습에서 무엇을 어떻게 바꿀 것인지 구체적인 행동으로 적어 보세요."></textarea>
+  </section>
+
+  <section class="card full">
+    <h2>⑤ AI 실습코치</h2>
+    <div class="coach">
+      <div class="coachHead"><div class="avatar">👩‍🍳</div><div><strong>제과·제빵 AI 실습코치</strong><div class="small">정답을 대신 주기보다 원인을 찾고 다음 행동을 제안합니다.</div></div></div>
+      <div id="coachIntro" class="chat">실습기록과 자기평가를 작성한 뒤 <strong>「코칭 받기」</strong>를 눌러 주세요.</div>
+
+      <div id="analysisArea" style="display:none">
+        <h3>코칭 결과</h3>
+        <div id="good" class="chat"></div>
+        <div id="cause" class="chat"></div>
+        <div id="fix" class="chat"></div>
+        <div id="question" class="chat"></div>
+
+        <h3>자기평가 기반 품질 점검</h3>
+        <div class="metric"><span>공정 기록</span><div class="bar"><div id="m1" class="fill" style="width:0%"></div></div><b id="m1t">0</b></div>
+        <div class="metric"><span>원인 추론</span><div class="bar"><div id="m2" class="fill" style="width:0%"></div></div><b id="m2t">0</b></div>
+        <div class="metric"><span>성찰 기록</span><div class="bar"><div id="m3" class="fill" style="width:0%"></div></div><b id="m3t">0</b></div>
+
+        <div id="mission" class="mission"></div>
+
+        <div id="gradeArea" class="gradeWrap" style="display:none">
+          <div class="gradeTitle">실습일지 자동 평가</div>
+          <div id="gradeStamp" class="gradeStamp">A</div>
+          <div id="gradeReason" class="gradeReason"></div>
+          <div id="gradeMeta" class="gradeMeta"></div>
+          <div class="gradePolicy">A는 실습일 당일 제출자 중 기록과 자기성찰이 매우 충실한 학생을 대상으로 합니다. 평균 20명 학급 기준 최대 4명(20%)까지 최종 확정합니다. F는 사실상 미작성 수준에만 적용하며 평균 20명 기준 최대 2명(10%) 이내이고, 해당 학생이 없으면 부여하지 않습니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="coachBtn" onclick="coach()">✨ 코칭 받기</button>
+      <button class="secondary" onclick="showSubmitView()">📄 제출하기</button>
+      <button class="ghost" onclick="saveLog()">💾 임시 저장</button>
+      <button class="ghost" onclick="downloadTxt()">⬇ 기록 내려받기</button>
+      <button class="ghost" onclick="resetForm()">↻ 새 실습 시작</button>
+    </div>
+    <div id="apiStatus" class="apiStatus"></div>
+    <div id="saved" class="saved">저장되었습니다. 이 브라우저에 실습기록이 보관됩니다.</div>
+  </section>
+
+
+</div>
+
+<div class="footer">제과·제빵 코칭형 AI 실습일지 · 계절감이 반영된 월별 디저트 테마 · OpenAI API 연결형 · Vercel 배포 버전</div>
+</div>
+
+
+<div id="submitView" aria-hidden="true">
+  <div class="submitToolbar">
+    <button class="ghost" onclick="closeSubmitView()">← 작성 화면으로</button>
+    <button class="primary" onclick="window.print()">🖨 인쇄 · PDF 저장</button>
+  </div>
+  <article class="a4Page" id="a4Page">
+    <div class="a4Header">
+      <div>
+        <div class="a4Title">제과·제빵 AI 실습일지</div>
+        <div class="a4Sub" id="a4Theme">월별 디저트 테마 · 제출 확인용 A4 요약본</div>
+      </div>
+      <div class="a4Grade" id="a4Grade">-</div>
+    </div>
+
+    <div class="a4Meta">
+      <div class="a4MetaItem"><b>실습 품목</b><span id="a4Product">-</span></div>
+      <div class="a4MetaItem"><b>실습일</b><span id="a4Date">-</span></div>
+      <div class="a4MetaItem"><b>제출 상태</b><span id="a4Deadline" class="a4Status">-</span></div>
+    </div>
+
+    <div class="a4Top">
+      <div class="a4Photo" id="a4PhotoWrap"><span class="a4NoPhoto">완제품 사진 없음</span></div>
+      <div>
+        <div class="a4Box"><h3>오늘의 목표</h3><p id="a4Goal">-</p></div>
+        <div class="a4CompactGrid">
+          <div class="a4Box"><h3>실제 오븐 온도</h3><p id="a4Temp">-</p></div>
+          <div class="a4Box"><h3>실제 굽기 시간</h3><p id="a4Time">-</p></div>
+        </div>
+        <div class="a4Box"><h3>오늘 제품 만족도</h3><p id="a4Score">-</p></div>
+      </div>
+    </div>
+
+    <div class="a4Box"><h3>표준 배합 · 공정 기록</h3><p id="a4Process">-</p></div>
+    <div class="a4CompactGrid">
+      <div class="a4Box"><h3>실습 중 달라진 점</h3><p id="a4Change">-</p></div>
+      <div class="a4Box"><h3>가장 어려웠던 점</h3><p id="a4Difficulty">-</p></div>
+    </div>
+
+    <div class="a4Reflect">
+      <div class="a4Box"><h3>✓ 오늘의 잘한 점</h3><p id="a4Strength">-</p></div>
+      <div class="a4Box"><h3>↺ 반성할 점</h3><p id="a4Reflection">-</p></div>
+      <div class="a4Box"><h3>→ 보완할 점</h3><p id="a4Improvement">-</p></div>
+    </div>
+
+    <div class="a4Coach">
+      <h3>AI 실습코치 요약</h3>
+      <p id="a4CoachText">코칭 결과가 아직 없습니다.</p>
+    </div>
+
+    <div class="a4Footer">
+      <span id="a4Completeness">작성 충실도 -</span>
+      <span>※ A는 학급 최대 20%(20명 기준 최대 4명) 범위에서 최종 확정</span>
+    </div>
+  </article>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+
+
+const monthlyThemes = {
+  1:{season:'겨울', name:'바닐라 머랭', icon:'❄️', accent:'#7d92c8', accent2:'#4d5f96', soft:'#edf3ff', bg:'#f6f9ff', bg2:'#ffffff', line:'#d9e3f4'},
+  2:{season:'겨울', name:'딸기 쇼트케이크', icon:'🍓', accent:'#d96a88', accent2:'#a63f60', soft:'#fdeaf0', bg:'#fff8fb', bg2:'#ffffff', line:'#f1d5de'},
+  3:{season:'봄', name:'레몬 마들렌', icon:'🍋', accent:'#d3b24a', accent2:'#977d23', soft:'#fff6d8', bg:'#fffdf3', bg2:'#fffefb', line:'#efe3b7'},
+  4:{season:'봄', name:'체리 마카롱', icon:'🌸', accent:'#c983b7', accent2:'#8f5b81', soft:'#f9ecf5', bg:'#fff9fc', bg2:'#ffffff', line:'#ebd7e6'},
+  5:{season:'봄', name:'피스타치오 케이크', icon:'🍰', accent:'#84b07e', accent2:'#567754', soft:'#eef8ec', bg:'#f9fdf8', bg2:'#ffffff', line:'#d8e8d5'},
+  6:{season:'여름', name:'블루베리 무스', icon:'🫐', accent:'#6c82d6', accent2:'#4457a4', soft:'#edf1ff', bg:'#f8faff', bg2:'#ffffff', line:'#d9e1f8'},
+  7:{season:'여름', name:'민트 파르페', icon:'🍨', accent:'#53b8b0', accent2:'#2c7f79', soft:'#e7fbf8', bg:'#f4fffd', bg2:'#ffffff', line:'#cdebe6'},
+  8:{season:'여름', name:'복숭아 빙수', icon:'🍧', accent:'#f0a28a', accent2:'#be6f58', soft:'#fff0ea', bg:'#fffaf7', bg2:'#ffffff', line:'#f3d9cf'},
+  9:{season:'가을', name:'버터 쿠키', icon:'🍪', accent:'#c39563', accent2:'#875f39', soft:'#f9efe4', bg:'#fdf9f4', bg2:'#ffffff', line:'#ead9c5'},
+ 10:{season:'가을', name:'펌킨 타르트', icon:'🎃', accent:'#d58a48', accent2:'#925926', soft:'#fff0e3', bg:'#fff9f4', bg2:'#ffffff', line:'#f1d8bf'},
+ 11:{season:'가을', name:'티라미수', icon:'☕', accent:'#9a7b63', accent2:'#684e3b', soft:'#f5ede7', bg:'#fbf8f5', bg2:'#ffffff', line:'#e4d6cb'},
+ 12:{season:'겨울', name:'초코 브라우니', icon:'🍫', accent:'#8f6352', accent2:'#5d3d31', soft:'#f4ebe7', bg:'#fbf7f5', bg2:'#ffffff', line:'#e3d4cd'}
+};
+
+function applyMonthlyTheme(){
+  const month=(new Date()).getMonth()+1;
+  const theme=monthlyThemes[month] || monthlyThemes[1];
+  const root=document.documentElement;
+  root.style.setProperty('--bg', theme.bg);
+  root.style.setProperty('--bg2', theme.bg2);
+  root.style.setProperty('--accent', theme.accent);
+  root.style.setProperty('--accent2', theme.accent2);
+  root.style.setProperty('--soft', theme.soft);
+  root.style.setProperty('--line', theme.line);
+  const logo=$('logo');
+  if(logo) logo.textContent=theme.icon;
+  const badge=$('themeBadge');
+  if(badge) badge.textContent=`${month}월 ${theme.season} 테마 · ${theme.name}`;
+  const hint=$('themeHint');
+  if(hint) hint.textContent=`이번 달은 ${theme.season} 느낌의 「${theme.name}」 테마입니다. ${theme.icon} 계절감에 맞춘 부드러운 색감으로 자동 적용됩니다.`;
+}
+
+const productLists = {
+  pastry: [
+    '초코머핀','버터스펀지케이크(별립법)','젤리롤케이크','소프트롤케이크','버터스펀지케이크(공립법)',
+    '마들렌','쇼트브레드쿠키','슈','브라우니','과일케이크','파운드케이크','다쿠아즈','타르트',
+    '흑미롤케이크','마데라컵케이크','버터쿠키','치즈케이크','호두파이','초코롤케이크','시퐁케이크'
+  ],
+  bread: [
+    '빵도넛','소시지빵','비상식빵','단팥빵','그리시니','밤식빵','베이글','스위트롤','우유식빵','트위스트',
+    '크림빵','풀먼식빵','소보로빵','통밀빵','호밀빵','버터식빵','옥수수식빵','모카빵','버터롤','쌀식빵'
+  ]
+};
+
+function updateProducts(){
+  const category=$('category').value;
+  const select=$('product');
+  select.innerHTML='';
+  if(category==='custom'){
+    select.style.display='none';
+    $('customProduct').style.display='block';
+    return;
+  }
+  select.style.display='block';
+  (productLists[category]||[]).forEach(name=>{
+    const opt=document.createElement('option'); opt.value=name; opt.textContent=name; select.appendChild(opt);
+  });
+  const customOpt=document.createElement('option'); customOpt.value='__custom__'; customOpt.textContent='✍️ 직접 입력'; select.appendChild(customOpt);
+  toggleCustomProduct();
+}
+
+function toggleCustomProduct(){
+  const isCustom=$('category').value==='custom' || $('product').value==='__custom__';
+  $('customProduct').style.display=isCustom?'block':'none';
+}
+
+function getProduct(){
+  const category=$('category').value;
+  const custom=$('customProduct').value.trim();
+  if(category==='custom' || $('product').value==='__custom__') return custom || '직접 입력 품목';
+  return $('product').value;
+}
+
+$('date').valueAsDate = new Date();
+applyMonthlyTheme();
+updateProducts();
+
+$('photo').addEventListener('change', e=>{
+  const f=e.target.files?.[0];
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{$('preview').src=r.result;$('preview').style.display='block';};
+  r.readAsDataURL(f);
+});
+
+async function coach(){
+  const p=getProduct();
+  const strength=$('strength').value.trim();
+  const reflection=$('reflection').value.trim();
+  const improvement=$('improvement').value.trim();
+  const btn=$('coachBtn');
+  const status=$('apiStatus');
+
+  btn.disabled=true;
+  btn.textContent='✨ AI가 코칭 중...';
+  status.className='apiStatus';
+  status.textContent='실습 기록과 완제품 사진을 분석하고 있습니다.';
+
+  try{
+    let imageDataUrl='';
+    const file=$('photo').files?.[0];
+    if(file) imageDataUrl=await compressImage(file,1280,0.82);
+
+    const payload={
+      product:p,
+      date:$('date').value,
+      goal:$('goal').value.trim(),
+      process:$('process').value.trim(),
+      temp:$('temp').value.trim(),
+      time:$('time').value.trim(),
+      change:$('change').value.trim(),
+      difficulty:$('difficulty').value.trim(),
+      score:$('score').value,
+      strength,
+      reflection,
+      improvement,
+      imageDataUrl
+    };
+
+    const response=await fetch('/api/coach',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||'AI 코칭 요청에 실패했습니다.');
+
+    $('good').innerHTML='<strong>👍 잘한 점</strong><br>'+escapeHtml(data.good||'잘한 점을 구체적으로 기록해 보세요.');
+    const imageLine=data.imageAnalysis ? '<br><br><strong>📷 완제품 사진 분석</strong><br>'+escapeHtml(data.imageAnalysis) : '';
+    $('cause').innerHTML='<strong>🔎 돌아볼 점</strong><br>'+escapeHtml(data.cause||'기록을 바탕으로 원인을 다시 확인해 보세요.')+imageLine;
+    $('fix').innerHTML='<strong>🛠 다음 실습 보완</strong><br>'+escapeHtml(data.fix||'다음 실습에서 바꿀 행동 한 가지를 정해 보세요.');
+    $('question').innerHTML='<strong>💬 코치 질문</strong><br>'+escapeHtml(data.question||`${p}을 다시 만든다면 가장 먼저 바꿀 한 가지 행동은 무엇인가요?`);
+
+    const m1=Math.min(100, ($('process').value.length*2)+($('temp').value?15:0)+($('time').value?15:0));
+    const m2=Math.min(100, reflection.length*2 + improvement.length*2);
+    const m3=Math.min(100, strength.length + reflection.length + improvement.length + Number($('score').value)*5);
+    setMetric('m1',m1);setMetric('m2',m2);setMetric('m3',m3);
+
+    $('mission').innerHTML='🎯 <b>다음 실습 미션:</b> '+escapeHtml(data.mission||'오늘의 보완점을 다음 실습에 적용하고 전·후 결과를 비교해 보세요.');
+    $('analysisArea').style.display='block';
+    $('coachIntro').style.display='none';
+    window.lastGradeResult=evaluateLog();
+    window.lastAiCoach=data;
+    status.className='apiStatus ok';
+    status.textContent='AI 코칭이 완료되었습니다. 아래 결과와 자동 평가를 확인하세요.';
+  }catch(err){
+    console.error(err);
+    status.className='apiStatus error';
+    status.textContent='코칭 연결 오류: '+(err.message||'잠시 후 다시 시도해 주세요.');
+    alert('AI 코칭을 불러오지 못했습니다. Vercel의 OPENAI_API_KEY 설정과 배포 상태를 확인해 주세요.');
+  }finally{
+    btn.disabled=false;
+    btn.textContent='✨ 코칭 받기';
+  }
+}
+
+function compressImage(file,maxSide=1280,quality=0.82){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('사진을 읽을 수 없습니다.'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('사진 형식을 확인해 주세요.'));
+      img.onload=()=>{
+        let w=img.width,h=img.height;
+        const scale=Math.min(1,maxSide/Math.max(w,h));
+        w=Math.max(1,Math.round(w*scale)); h=Math.max(1,Math.round(h*scale));
+        const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+        const ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',quality));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function escapeHtml(text){
+  return String(text).replace(/[&<>'"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+}
+
+function evaluateLog(){
+  const now=new Date();
+  const practiceDate=$('date').value;
+  const pad=n=>String(n).padStart(2,'0');
+  const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const onTime = !!practiceDate && practiceDate === todayStr;
+  const isLate = !!practiceDate && practiceDate < todayStr;
+
+  // 고등학생 실습일지: 체크박스가 아닌 서술형 성찰을 핵심 평가요소로 반영
+  const fields=[
+    {ok:getProduct().trim().length>0, label:'실습 품목', weight:1},
+    {ok:$('date').value.trim().length>0, label:'실습일', weight:1},
+    {ok:$('goal').value.trim().length>=10, label:'오늘의 목표', weight:1},
+    {ok:$('process').value.trim().length>=20, label:'표준 배합/공정', weight:2},
+    {ok:$('temp').value.trim().length>0, label:'오븐 온도', weight:1},
+    {ok:$('time').value.trim().length>0, label:'굽기 시간', weight:1},
+    {ok:$('change').value.trim().length>=10, label:'실습 중 달라진 점', weight:1},
+    {ok:$('difficulty').value.trim().length>=10, label:'가장 어려웠던 점', weight:1},
+    {ok:$('strength').value.trim().length>=15, label:'오늘의 잘한 점', weight:2},
+    {ok:$('reflection').value.trim().length>=15, label:'반성할 점', weight:2},
+    {ok:$('improvement').value.trim().length>=15, label:'보완할 점', weight:2},
+    {ok:$('photo').files && $('photo').files.length>0, label:'완제품 사진', weight:2}
+  ];
+
+  const totalWeight=fields.reduce((a,x)=>a+x.weight,0);
+  const completedWeight=fields.filter(x=>x.ok).reduce((a,x)=>a+x.weight,0);
+  const completeness=Math.round((completedWeight/totalWeight)*100);
+  const missing=fields.filter(x=>!x.ok).map(x=>x.label);
+
+  const reflectionFields=[
+    $('strength').value.trim().length>=15,
+    $('reflection').value.trim().length>=15,
+    $('improvement').value.trim().length>=15
+  ].filter(Boolean).length;
+
+  const coreFilled=[
+    $('process').value.trim().length>=20,
+    $('strength').value.trim().length>=15,
+    $('reflection').value.trim().length>=15,
+    $('improvement').value.trim().length>=15,
+    $('photo').files && $('photo').files.length>0
+  ].filter(Boolean).length;
+
+  let grade='C';
+  let displayGrade='C';
+  let reason='';
+  let candidate=false;
+
+  // 평균 20명 학급 기준: A는 최대 4명(20%), F는 필요할 경우 최대 2명(10%).
+  // 개인 화면에서는 전체 학급 순위를 알 수 없으므로 A/F는 후보로 표시한다.
+  if(onTime && completeness>=90 && reflectionFields===3 && coreFilled>=4){
+    grade='A'; displayGrade='A'; candidate=true;
+    reason='A 후보입니다. 실습일 당일에 제출했고 공정 기록과 자기성찰이 매우 충실합니다. 평균 20명 학급에서는 최대 4명까지 최종 A로 확정할 수 있습니다.';
+  }else if(onTime && completeness>=72 && reflectionFields>=2){
+    grade='B'; displayGrade='B';
+    reason='실습일 당일에 제출했습니다. 주요 기록은 작성했지만 자기성찰 또는 공정 기록 중 일부의 구체성이 조금 부족합니다.';
+  }else if(onTime){
+    grade='C'; displayGrade='C';
+    reason='실습일 당일에 제출했지만 잘한 점·반성할 점·보완할 점 또는 핵심 공정 기록의 보완이 필요합니다.';
+  }else if(isLate && completeness>=75 && reflectionFields>=2){
+    grade='C'; displayGrade='C';
+    reason='기록과 자기성찰은 비교적 충실하지만 실습일 당일 제출 원칙을 지키지 못했습니다.';
+  }else if(isLate && completeness>=50){
+    grade='D'; displayGrade='D';
+    reason='제출이 늦었고 실습 과정 또는 자기성찰 기록이 충분하지 않습니다.';
+  }else if(isLate && completeness>=30){
+    grade='E'; displayGrade='E';
+    reason='제출이 늦었으며 핵심 기록과 자기성찰이 많이 비어 있어 보완이 필요합니다.';
+  }else if(isLate && completeness<30 && coreFilled<=1){
+    grade='F'; displayGrade='F'; candidate=true;
+    reason='F 후보입니다. 제출이 늦고 평가할 수 있는 실습 기록이 거의 없습니다. 평균 20명 학급에서는 필요할 경우 최대 2명까지 적용하며, 해당 학생이 없으면 F를 부여하지 않습니다.';
+  }else{
+    grade='D'; displayGrade='D';
+    reason='실습일 또는 작성 상태를 충분히 확인하기 어렵습니다. 핵심 기록을 보완해 주세요.';
+  }
+
+  const deadlineText = !practiceDate ? '실습일 미입력' : (onTime ? '당일 제출' : (isLate ? '제출 지연' : '실습일 확인 필요'));
+  const titleText = grade==='A' && candidate ? '실습일지 자동 평가 · A 후보' : (grade==='F' && candidate ? '실습일지 자동 평가 · F 후보' : `실습일지 자동 평가 · ${grade}`);
+  document.querySelector('#gradeArea .gradeTitle').textContent=titleText;
+  $('gradeStamp').textContent=displayGrade;
+  $('gradeReason').textContent=reason;
+  $('gradeMeta').textContent=`작성 충실도 ${completeness}% · ${deadlineText}` + (missing.length ? ` · 보완 항목: ${missing.slice(0,4).join(', ')}${missing.length>4?' 외':''}` : ' · 핵심 기록 충실');
+  $('gradeArea').style.display='block';
+
+  return {
+    grade, candidate, completeness, onTime, deadlineText, missing,
+    evaluatedAt:now.toISOString(),
+    classSize:20,
+    aMax:4,
+    fMax:2,
+    policy: grade==='A' ? '평균 20명 기준 최대 4명(20%) 범위에서 최종 A 확정' : (grade==='F' ? '평균 20명 기준 필요 시 최대 2명(10%), 해당자 없으면 F 미부여' : '절대기준 자동 판정')
+  };
+}
+
+function setMetric(id,val){
+  $(id).style.width=val+'%';
+  $(id+'t').textContent=Math.round(val);
+}
+
+
+function plainTextFrom(id){
+  const el=$(id);
+  return el ? el.innerText.replace(/\s+/g,' ').trim() : '';
+}
+
+function fitText(text, max=230){
+  const t=(text||'').trim();
+  if(!t) return '-';
+  return t.length>max ? t.slice(0,max-1)+'…' : t;
+}
+
+function showSubmitView(){
+  // 제출 화면에서 등급·제출 상태를 확인할 수 있도록 최신 상태로 자동 평가
+  if(!window.lastGradeResult) window.lastGradeResult=evaluateLog();
+  const d=collect();
+  const r=window.lastGradeResult||{};
+  const month=(new Date()).getMonth()+1;
+  const theme=monthlyThemes[month]||monthlyThemes[1];
+
+  $('a4Theme').textContent=`${month}월 ${theme.season} · ${theme.name} ${theme.icon} · 제출 확인용 A4 요약본`;
+  $('a4Product').textContent=d.product||'-';
+  $('a4Date').textContent=d.date||'-';
+  $('a4Deadline').textContent=r.deadlineText||'확인 필요';
+  $('a4Grade').textContent=d.grade ? d.grade : '-';
+  $('a4Goal').textContent=fitText(d.goal,150);
+  $('a4Temp').textContent=d.temp ? d.temp+'℃' : '-';
+  $('a4Time').textContent=d.time ? d.time+'분' : '-';
+  $('a4Score').textContent=(d.score||'-')+' / 5';
+  $('a4Process').textContent=fitText(d.process,420);
+  $('a4Change').textContent=fitText(d.change,190);
+  $('a4Difficulty').textContent=fitText(d.difficulty,190);
+  $('a4Strength').textContent=fitText(d.strength,180);
+  $('a4Reflection').textContent=fitText(d.reflection,180);
+  $('a4Improvement').textContent=fitText(d.improvement,180);
+  $('a4Completeness').textContent=`작성 충실도 ${d.completeness===''?'-':d.completeness+'%'} · ${r.deadlineText||'제출 상태 확인 필요'}`;
+
+  const coachParts=[plainTextFrom('good'),plainTextFrom('cause'),plainTextFrom('fix'),plainTextFrom('question')].filter(Boolean);
+  $('a4CoachText').textContent=fitText(coachParts.join('  |  '),520);
+
+  const wrap=$('a4PhotoWrap');
+  wrap.innerHTML='';
+  if($('preview').src && $('preview').style.display!=='none'){
+    const img=document.createElement('img'); img.src=$('preview').src; img.alt='완제품 사진'; wrap.appendChild(img);
+  }else{
+    const s=document.createElement('span'); s.className='a4NoPhoto'; s.textContent='완제품 사진 없음'; wrap.appendChild(s);
+  }
+
+  $('submitView').style.display='block';
+  $('submitView').setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+}
+
+function closeSubmitView(){
+  $('submitView').style.display='none';
+  $('submitView').setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+}
+
+function collect(){
+  return {
+    category:$('category').value, product:getProduct(), date:$('date').value,
+    goal:$('goal').value, process:$('process').value, temp:$('temp').value,
+    time:$('time').value, change:$('change').value, difficulty:$('difficulty').value,
+    score:$('score').value, strength:$('strength').value, reflection:$('reflection').value,
+    improvement:$('improvement').value,
+    aiCoach:window.lastAiCoach||null,
+    grade:(window.lastGradeResult||{}).grade||'', candidate:(window.lastGradeResult||{}).candidate||false,
+    completeness:(window.lastGradeResult||{}).completeness||'',
+    deadlineStatus:(window.lastGradeResult||{}).deadlineText||'', policy:(window.lastGradeResult||{}).policy||'',
+    evaluatedAt:(window.lastGradeResult||{}).evaluatedAt||'',
+    savedAt:new Date().toISOString()
+  };
+}
+
+function saveLog(){
+  const data=collect();
+  const logs=JSON.parse(localStorage.getItem('bakingPracticeLogs')||'[]');
+  logs.push(data);
+  localStorage.setItem('bakingPracticeLogs',JSON.stringify(logs));
+  $('saved').style.display='block';
+  setTimeout(()=>$('saved').style.display='none',3000);
+}
+
+function downloadTxt(){
+  const d=collect();
+  const text=`[제과·제빵 AI 실습일지]\n실습 품목: ${d.product}\n실습일: ${d.date}\n제출기준: 실습일 당일 제출\n자동 등급: ${d.grade ? (d.grade + (d.candidate ? ' 후보' : '')) : '코칭 후 산출'}\n등급 적용 기준: ${d.policy || '코칭 후 산출'}\n작성 충실도: ${d.completeness === '' ? '코칭 후 산출' : d.completeness+'%'}\n제출 상태: ${d.deadlineStatus || '코칭 후 산출'}\n\n1. 오늘의 목표\n${d.goal}\n\n2. 표준 배합/공정\n${d.process}\n\n3. 실제 조건\n오븐 온도: ${d.temp}℃\n굽기 시간: ${d.time}분\n\n4. 실습 중 달라진 점\n${d.change}\n\n5. 가장 어려웠던 점\n${d.difficulty}\n\n6. 자기평가\n만족도: ${d.score}/5\n오늘의 잘한 점: ${d.strength}\n반성할 점: ${d.reflection}\n보완할 점: ${d.improvement}\n`;
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const safeProduct=(d.product||'실습').replace(/[\\/:*?"<>|]/g,'_');
+  a.download=`AI실습일지_${safeProduct}_${d.date||'날짜'}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function resetForm(){
+  if(!confirm('현재 입력 내용을 지우고 새 실습을 시작할까요?')) return;
+  ['process','temp','time','change','difficulty','strength','reflection','improvement','customProduct'].forEach(id=>$(id).value='');
+  $('category').value='pastry'; updateProducts();
+  $('score').value=3;$('scoreText').textContent='3 / 5';
+  $('preview').style.display='none';$('photo').value='';
+  $('analysisArea').style.display='none';$('coachIntro').style.display='block';$('gradeArea').style.display='none';window.lastGradeResult=null;
+  $('date').valueAsDate=new Date();
+  window.lastAiCoach=null; if($('apiStatus')) $('apiStatus').textContent='';
+}
+</script>
+</body>
+</html>
